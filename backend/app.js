@@ -15,6 +15,8 @@ import authRoutes from "./routes/auth/userRoute.js"
 import productRoutes from './routes/customer/productRoute.js';
 import cartRoutes from './routes/customer/cartRoutes.js';
 import categoryRoutes from './routes/seller/categoryRoute.js';
+import addressRoutes from './routes/customer/addressRoutes.js';
+import orderRoutes from './routes/customer/orderRoutes.js';
 
 // middlewares
 const app = express();
@@ -50,7 +52,8 @@ app.use("/api/v1", authRoutes);
 app.use("/api/v1", productRoutes);
 app.use("/api/v1", cartRoutes);
 app.use("/api/v1", categoryRoutes);
-
+app.use("/api/v1", addressRoutes);
+app.use("/api/v1", orderRoutes);
 // test routes
 app.get('/test', (req, res) => {
     res.send('API is working');

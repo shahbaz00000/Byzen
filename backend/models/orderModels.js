@@ -16,7 +16,7 @@ const orderSchema = mongoose.Schema({
         price: { type: Number, required: true },
         quantity: { type: Number, required: true }
     }],
-    shippingAddress: [{
+    shippingAddress: {
         name: { type: String, required: true },
         phone: { type: String, required: true },
         address: { type: String, required: true },
@@ -24,7 +24,7 @@ const orderSchema = mongoose.Schema({
         postalCode: { type: String, required: true },
         state: { type: String, required: true },
         country: { type: String, required: true },
-    }],
+    },
     paymentMethod: {
         type: String,
         enum: ['razorpay', 'online', 'CashOnDelivery'],

@@ -2,13 +2,16 @@ import { useState } from 'react'
 import { Package, ShoppingCart } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AuthHooks } from '../../hooks/authHooks.js'
+import ErrorMessage from '../error/Error.jsx'
+import { toast } from "react-toastify";
+import { useDispatch } from 'react-redux'
+import { addCartItem } from '../../pages/customer/cartSlice.js'
+
 
 const ProductCard = ({ product, showCartAction = false }) => {
   const { accessToken, isLoggedIn } = AuthHooks()
   const navigate = useNavigate()
 
-  const [addingToCart, setAddingToCart] = useState(false)
-  const [cartMessage, setCartMessage] = useState('')
   
   const image = product?.images?.[0]
   const imageUrl = typeof image === 'string' ? image : image?.urls
@@ -18,12 +21,18 @@ const ProductCard = ({ product, showCartAction = false }) => {
     typeof product?.category === 'object' ? product.category?.name : product?.category
   const inStock = Number(product?.stock) > 0
 
+  // handle add to cart state and api call
+  const [addingToCart, setAddingToCart] = useState(false)
+  const [cartMessage, setCartMessage] = useState('');
+  const [error, setError] = useState(null);
+
+  const dispatch = useDispatch();
+
   const handleAddToCart = async () => {
     if (!isLoggedIn) {
       navigate('/login')
       return
     }
-
     setAddingToCart(true)
     setCartMessage('')
     try {
@@ -33,15 +42,26 @@ const ProductCard = ({ product, showCartAction = false }) => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${accessToken}`,
         },
-        body: JSON.stringify({ productId: product._id, quantity: 1 }),
+        body: JSON.stringify({ quantity: 1 }),
       })
-      const data = await response.json()
       if (!response.ok) {
-        throw new Error(data.message || 'Could not add this product to your cart.')
+        const data = await response.json()
+        throw new Error(data.errorMessage || data.message || 'Could not add this product to your cart.')
       }
+      dispatch(addCartItem({ product, quantity: 1 }))
+      toast.success('Product added to cart successfully!', {
+        position: "top-right",
+        autoClose: 3000,
+      });
       setCartMessage('Added to cart')
+      setError(null);
     } catch (error) {
-      setCartMessage(error.message || 'Could not add this product to your cart.')
+      toast.error('Failed to add product to cart.', {
+        position: "top-right",
+        autoClose: 3000,
+      });
+      setCartMessage(error.message || 'Could not add this product to your cart.');
+      setError(error.message || 'Could not add this product to your cart.');
     } finally {
       setAddingToCart(false)
     }
@@ -49,6 +69,7 @@ const ProductCard = ({ product, showCartAction = false }) => {
 
   return (
     <article className="group flex h-full max-h-[280px] flex-col overflow-hidden rounded-lg border border-[#e8e9e6] bg-white p-1.5 transition duration-200 hover:border-[#b8c5a8] hover:shadow-[0_6px_16px_rgba(27,54,43,0.09)]">
+    {error && <ErrorMessage errorMessage={error} />}
      
       <div className="relative aspect-square overflow-hidden rounded-md bg-[#f7f8f6] p-2">
          <Link to={`/products/show/${product._id}`}>
@@ -101,7 +122,7 @@ const ProductCard = ({ product, showCartAction = false }) => {
           {showCartAction && (
             <button
               type="button"
-              onClick={handleAddToCart}
+              onClick={() => handleAddToCart()}
               disabled={!inStock || addingToCart}
               aria-label={`Add ${title} to cart`}
               className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#173c31] px-2.5 text-[10px] font-semibold whitespace-nowrap text-white transition hover:bg-[#245744] disabled:cursor-not-allowed disabled:bg-[#c9d0c5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#96b52c]"

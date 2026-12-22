@@ -15,6 +15,14 @@ import {AuthHooks} from "./hooks/authHooks.js";
 import ShowProduct from './pages/seller/ShowProduct.jsx'
 import CustomerHome from './pages/customer/CustomerHome.jsx'
 
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
+import Cart from './pages/customer/Cart.jsx'
+import AddAddress from './pages/customer/AddAddress.jsx'
+import AddressHome from './pages/customer/AddressHome.jsx'
+import PaymentHome from './pages/customer/PaymentHome.jsx'
+import Order from "./pages/customer/Order.jsx";
 
 
 function App() {
@@ -46,6 +54,13 @@ function App() {
   return (
     <>
       <Navbar />
+      <ToastContainer
+        position="top-right"
+        autoClose={2000}
+        theme="light"
+        closeOnClick
+        pauseOnHover
+      />
       <Routes>
         <Route path="/" element={userType === 'seller' ? <SellerHome /> : <CustomerHome />} />
         <Route path="/signup" element={<Signup />} />
@@ -53,6 +68,15 @@ function App() {
         <Route path="/create-product" element={<CreateProduct />} />
         <Route path="/create-category" element={<AddCategory />} />
         <Route path="/products/show/:productId" element={<ShowProduct />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/customer/add-address" element={<AddAddress />} />
+        <Route path="/customer/addresses" element={<AddressHome />} />
+        <Route path="/payment/:addressId" element={<PaymentHome />} />
+        <Route path="/products" element={<CustomerHome />} />
+        <Route path="/addresses" element={<AddressHome />} />
+        <Route path="/addresses/add-address" element={<AddAddress />} />
+        <Route path="/payment/:addressId" element={<PaymentHome />} />
+        <Route path='/order' element={<Order/>}/>
         <Route path="*" element={<div>404 Not Found</div>} />
       </Routes>
     </>

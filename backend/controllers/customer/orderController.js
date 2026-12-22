@@ -1,17 +1,23 @@
-import Cart from "../../models/cart.js";
-import Order from "../../models/order.js";
-import Product from "../../models/product.js";
-import User from "../../models/user.js";
+import Cart from "../../models/cartModel.js";
+import Order from "../../models/orderModels.js";
+import Product from "../../models/productModel.js";
+import User from "../../models/userModel.js";
+import calculateTotalOrderPrice from "../../utils/calculateTotalOrderPrice.js";
+import Address from "../../models/addressModel.js"
 
 export const createOrder = async (req,res,next)=>{
     try{
-        const userId = req.user._id;
+        const userId = req.userId;
         const cartId = req.params.cartId;
 
-        const {shippingAddress,paymentMethod} = req.body;
-        if(!shippingAddress || !paymentMethod){
+        const {shippingAddressId,paymentMethod} = req.body;
+        console.log(shippingAddressId,paymentMethod,cartId)
+        if(!shippingAddressId || !paymentMethod){
             return res.status(400).json({message: "Shipping address and payment method are required"});
         }
+        const shippingAddress = await Address.findById(shippingAddressId);
+        console.log(shippingAddress)
+        
 
         const cart = await Cart.findById(cartId).populate("items.product");
         if(!cart){
@@ -48,13 +54,13 @@ export const createOrder = async (req,res,next)=>{
                 await product.save();
             }
         }
-
         // clear the carts
         await Cart.findByIdAndDelete(cartId);
 
         res.status(201).json({message: "Order created successfully", order});
       
     }catch(error){
+        console.error("Error creating order:", error);
         next(error)
     }
 };

@@ -76,12 +76,20 @@ export const getAllProducts = async (req, res, next) => {
     }
 
     if (req.query.search) {
-      const search = req.query.search.trim().slice(0, 100);
-
-      filter.title = {
-        $regex: search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-        $options: "i",
-      };
+      const searchValue = Array.isArray(req.query.search)
+        ? req.query.search[0]
+        : String(req.query.search);
+      const search = searchValue.trim().slice(0, 100);
+      if (search) {
+        const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const searchRegex = { $regex: escapedSearch, $options: "i" };
+        filter.$or = [
+          { title: searchRegex },
+          { description: searchRegex },
+          { brand: searchRegex },
+          { sku: searchRegex },
+        ];
+      }
     }
     const products = await Product.find(filter)
         .populate("category")

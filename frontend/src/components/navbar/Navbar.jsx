@@ -16,6 +16,23 @@ const Navbar = () => {
     await dispatch(logoutThunk());
   };
 
+  // Search functionality
+  const [searchTerm, setSearchTerm] = useState('')
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const handleSearch = (event) => {
+    event.preventDefault()
+    const trimmedSearchTerm = searchTerm.trim()
+    if (trimmedSearchTerm) {
+      const searchParams = new URLSearchParams()
+      searchParams.set('search', trimmedSearchTerm)
+      navigate(`/products?${searchParams.toString()}`)
+    } else {
+      navigate("/")
+    }
+  }
+
 
   const linkClass =
     'shrink-0 rounded-full px-3 py-2 text-xs font-medium text-[#52645a] transition-colors hover:bg-[#f1f4eb] hover:text-[#173c31] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#96b52c] md:px-4 md:text-sm'
@@ -56,7 +73,7 @@ const Navbar = () => {
             </Link>
           )}
         </nav>
-        {/* <div className="mx-2 min-w-0 flex-1 md:mx-5">
+        <div className="mx-2 min-w-0 flex-1 md:mx-5">
           <form
             onSubmit={handleSearch}
             role="search"
@@ -81,7 +98,7 @@ const Navbar = () => {
               <Search size={16} aria-hidden="true" />
             </button>
           </form>
-        </div> */}
+        </div>
 
         <div className="ml-1 flex shrink-0 items-center gap-1 md:ml-auto md:gap-2">
           {isLoggedIn && userType === "customer" && (

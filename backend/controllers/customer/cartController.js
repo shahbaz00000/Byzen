@@ -1,13 +1,16 @@
 import Product from "../../models/productModel.js";
 import Cart from "../../models/cartModel.js";
 import mongoose from "mongoose";
+import {calculateSubAndDiscount} from "../../utils/cartTotal.js";
 
 // import { calculateCartTotals } from "../utils/calculateTotalOrderPrice.js";
 
 // ADD TO CART
 export const addToCart = async (req, res, next) => {
   try {
-    const { productId, quantity = 1 } = req.body;
+    const productId = req.params.productId;
+    const { quantity = 1 } = req.body;
+    const customerId = req.userId;
 
     if (!mongoose.isValidObjectId(productId)) {
       return res.status(400).json({
@@ -37,12 +40,12 @@ export const addToCart = async (req, res, next) => {
     }
 
     let cart = await Cart.findOne({
-      user: req.user._id,
+      customer:customerId,
     });
 
     if (!cart) {
       cart = new Cart({
-        user: req.user._id,
+        customer: customerId,
         items: [],
       });
     }
@@ -79,6 +82,7 @@ export const addToCart = async (req, res, next) => {
     });
 
   } catch (error) {
+    console.log(error);
     next(error);
   }
 };
@@ -87,14 +91,15 @@ export const addToCart = async (req, res, next) => {
 // get cart items
 export const getCartItems = async (req, res,next) => {
     try{
-        const userId = req.user._id;
+        const userId = req.userId;
         const cart = await Cart.findOne({ customer: userId }).populate('items.product');
         if(!cart){
             return res.status(200).json({success:true,message:"Cart is empty", data: []});
         }
         const { subTotal, totalDiscount, total } = calculateSubAndDiscount(cart.items);
+        console.log(subTotal, totalDiscount, total);
 
-        res.status(200).json({success:true, data: cart.items, subTotal, totalDiscount, total});
+        res.status(200).json({success:true,  cart, subTotal, totalDiscount, total});
     }catch(error){
         next(error);
     }
@@ -104,7 +109,7 @@ export const getCartItems = async (req, res,next) => {
 export const removeFromCart = async (req, res,next) => {
     try{
         const productId = req.params.productId;
-        const userId = req.user._id;
+        const userId = req.userId;
 
         if(!mongoose.isValidObjectId(productId)){
             return res.status(400).json({success:false,message:"Invalid product ID"});
